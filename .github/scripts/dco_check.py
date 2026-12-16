@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Developer Certificate of Origin check (story P0-05).
 
 Every non-merge commit in BASE..HEAD must carry a trailer line
