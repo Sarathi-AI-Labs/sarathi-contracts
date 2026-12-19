@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommandEnvelope",
+  "description": "A signed, versioned command from Core to the adapter's command endpoint (section 5.4). command_id is the idempotency key. Unknown command types or versions are rejected, never guessed. A user_initiated command carries the user's own signed request reference.",
+  "type": "object",
+  "required": ["command_id", "command_type", "command_version", "tenant", "mode", "issued_at", "payload"],
+  "properties": {
+    "command_id": {"$ref": "common.json#/$defs/Uuid"},
+    "command_type": {"enum": ["workorder.propose"]},
+    "command_version": {"type": "integer", "minimum": 1},
+    "tenant": {"$ref": "common.json#/$defs/Tenant"},
+    "mode": {"$ref": "common.json#/$defs/CommandMode"},
+    "user_request_ref": {"type": "string", "minLength": 1, "maxLength": 2000, "description": "The user's own signed request reference, verified by the adapter. Required when mode is user_initiated."},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "payload": {"$ref": "WorkOrderProposal.json"}
+  },
+  "if": {"properties": {"mode": {"const": "user_initiated"}}, "required": ["mode"]},
+  "then": {"required": ["user_request_ref"]}
+}

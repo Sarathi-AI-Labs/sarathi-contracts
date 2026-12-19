@@ -1,0 +1,10 @@
+{
+  "forecast_id": "00000001-1111-4111-8111-000000000001",
+  "item_code": "ITM-100",
+  "warehouse": "Main - ACME",
+  "unit": "Nos",
+  "generated_at": "2026-12-19T02:00:00Z",
+  "model": "seasonal-naive-1",
+  "period": "week",
+  "points": []
+}

@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+# A release is a git tag vMAJOR.MINOR.PATCH. The package is built from that tag and attached to a GitHub release;
+# adapters and Core install it with: pip install git+https://github.com/Sarathi-AI-Labs/sarathi-contracts@vX.Y.Z
+# Never move or delete a published tag (a published contract version is never edited).
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Check, build, publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the tools
+        run: python -m pip install -r requirements-dev.txt
+      - name: The tag is the package version
+        run: python scripts/check_release.py "$GITHUB_REF_NAME"
+      - name: Tests
+        run: python -m pytest tests -q
+      - name: The committed models match the schemas
+        run: python scripts/generate_models.py --check
+      - name: Compatible with the previous release of this major version
+        run: |
+          previous="$(python scripts/check_release.py --previous "$GITHUB_REF_NAME")"
+          major="v${GITHUB_REF_NAME#v}"
+          major="${major%%.*}"
+          if [ -z "$previous" ]; then
+            echo "No earlier release of ${major}: nothing to compare with."
+          else
+            mkdir -p "$RUNNER_TEMP/baseline"
+            git archive "$previous" "src/sarathi_contracts/${major}/schemas" | tar -x -C "$RUNNER_TEMP/baseline"
+            python scripts/check_compat.py "$RUNNER_TEMP/baseline/src/sarathi_contracts/${major}/schemas" "src/sarathi_contracts/${major}/schemas"
+          fi
+      - name: Build the wheel
+        run: python -m pip wheel --no-deps --wheel-dir dist .
+      - name: Create the GitHub release with the wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.whl --title "sarathi-contracts $GITHUB_REF_NAME" --generate-notes

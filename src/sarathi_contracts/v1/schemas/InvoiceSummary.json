@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InvoiceSummary",
+  "description": "A sales or purchase invoice in Sarathi vocabulary: totals and lines, no DocType JSON and no table names (section 3.3 rule 4). Payload of invoice.submitted and invoice.cancelled events.",
+  "type": "object",
+  "required": ["invoice_number", "kind", "party", "posting_date", "currency", "net_total", "tax_total", "grand_total", "outstanding_amount", "status", "is_return", "lines"],
+  "properties": {
+    "invoice_number": {"type": "string", "minLength": 1, "maxLength": 140},
+    "kind": {"enum": ["sales", "purchase"]},
+    "party": {"$ref": "common.json#/$defs/Party"},
+    "posting_date": {"type": "string", "format": "date"},
+    "due_date": {"type": "string", "format": "date"},
+    "currency": {"$ref": "common.json#/$defs/Currency"},
+    "net_total": {"$ref": "common.json#/$defs/Decimal"},
+    "tax_total": {"$ref": "common.json#/$defs/Decimal"},
+    "grand_total": {"$ref": "common.json#/$defs/Decimal"},
+    "outstanding_amount": {"$ref": "common.json#/$defs/Decimal"},
+    "status": {"enum": ["submitted", "partly_paid", "paid", "overdue", "cancelled"]},
+    "is_return": {"type": "boolean", "description": "True for a credit note or debit note."},
+    "place_of_supply": {"type": "string", "maxLength": 100},
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item_code", "quantity", "unit", "rate", "amount"],
+        "properties": {
+          "item_code": {"$ref": "common.json#/$defs/ItemCode"},
+          "item_name": {"type": "string", "maxLength": 140},
+          "quantity": {"$ref": "common.json#/$defs/Decimal"},
+          "unit": {"type": "string", "minLength": 1, "maxLength": 50},
+          "rate": {"$ref": "common.json#/$defs/Decimal"},
+          "amount": {"$ref": "common.json#/$defs/Decimal"}
+        }
+      }
+    }
+  }
+}

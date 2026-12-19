@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sarathi-contracts"
+dynamic = ["version"]
+description = "Versioned OpenAPI and JSON Schema contracts shared by Sarathi adapters and Core"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["pydantic>=2.7,<3"]
+classifiers = ["Typing :: Typed"]
+
+[project.urls]
+Source = "https://github.com/Sarathi-AI-Labs/sarathi-contracts"
+
+[tool.setuptools.dynamic]
+version = {attr = "sarathi_contracts._version.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sarathi_contracts = ["v*/schemas/*.json", "v*/examples/*.json", "v*/openapi.yaml", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
