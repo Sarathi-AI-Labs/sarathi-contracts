@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: MIT
+openapi: 3.1.0
+info:
+  title: Sarathi contracts
+  version: 1.0.0
+  summary: The two HTTPS interfaces between the Sarathi ERP adapter and Sarathi Core
+  description: |
+    Version 1 of the contracts (architecture sections 5.3, 5.4, 6.1 and 6.3). Every request carries a signed token
+    (`Authorization: Bearer ...`) whose claims are `TokenClaims`; the tenant is taken from the verified token, never
+    from the body or the URL. Core serves `/v1/events`; the adapter serves `/v1/commands`.
+    A breaking change is a new major version (`/v2/...`), never an edit of this one.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://core.internal
+    description: Core, on the internal network only
+  - url: https://erp.internal
+    description: The adapter in each Frappe site
+paths:
+  /v1/events:
+    post:
+      operationId: receiveEvent
+      summary: Core receives one event from the adapter's outbox
+      tags: [core]
+      servers:
+        - url: https://core.internal
+      security:
+        - bearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: schemas/EventEnvelope.json
+      responses:
+        "202":
+          description: Recorded. A repeat of an event_id also answers 202 and changes nothing.
+        "400":
+          description: The body does not match the contract.
+        "401":
+          description: The token is missing, expired, replayed or not signed by the tenant's key.
+        "409":
+          description: The event version is not supported by this Core (current and previous major only).
+  /v1/commands:
+    post:
+      operationId: runCommand
+      summary: The adapter runs one command from Core through Frappe's normal document API
+      tags: [adapter]
+      servers:
+        - url: https://erp.internal
+      security:
+        - bearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: schemas/CommandEnvelope.json
+      responses:
+        "200":
+          description: The command was handled; the result says whether a draft was created, was a repeat, or was rejected.
+          content:
+            application/json:
+              schema:
+                $ref: schemas/CommandResult.json
+        "400":
+          description: The body does not match the contract, or the command type or version is unknown.
+        "401":
+          description: The token is missing, expired, replayed or not signed by Core's key for this tenant.
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+      description: A short-lived signed token (5 minutes or less) whose claims are TokenClaims.
+  schemas:
+    InvoiceSummary:
+      $ref: schemas/InvoiceSummary.json
+    StockForecast:
+      $ref: schemas/StockForecast.json
+    WorkOrderProposal:
+      $ref: schemas/WorkOrderProposal.json
+    EventEnvelope:
+      $ref: schemas/EventEnvelope.json
+    CommandEnvelope:
+      $ref: schemas/CommandEnvelope.json
+    CommandResult:
+      $ref: schemas/CommandResult.json
+    TokenClaims:
+      $ref: schemas/TokenClaims.json

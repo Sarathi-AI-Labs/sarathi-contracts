@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+"""Story P3-01: the rules a schema or a model cannot say (conditionals, the token lifetime)."""
+import copy
+
+from conftest import EXAMPLES, example
+from sarathi_contracts.v1 import rules
+
+
+def ex(name):
+    return example(EXAMPLES / name)
+
+
+def test_a_valid_command_and_result_pass_the_rules():
+    assert rules.command_problems(ex("CommandEnvelope.valid.json")) == []
+    assert rules.command_problems(ex("CommandEnvelope.valid.autonomous.json")) == []
+    assert rules.result_problems(ex("CommandResult.valid.json")) == []
+    assert rules.result_problems(ex("CommandResult.valid.rejected.json")) == []
+
+
+def test_a_user_initiated_command_needs_the_users_signed_reference():
+    cmd = copy.deepcopy(ex("CommandEnvelope.valid.json"))
+    del cmd["user_request_ref"]
+    assert rules.command_problems(cmd) == ["a user_initiated command needs user_request_ref"]
+
+
+def test_a_result_that_created_something_names_a_draft_and_a_failure_has_an_error():
+    res = copy.deepcopy(ex("CommandResult.valid.json"))
+    del res["document"]
+    assert rules.result_problems(res) == ["a created result needs a document"]
+    res = copy.deepcopy(ex("CommandResult.valid.rejected.json"))
+    del res["error"]
+    assert rules.result_problems(res) == ["a rejected result needs an error"]
+
+
+def test_a_token_lives_five_minutes_at_most_and_expires_after_it_was_issued():
+    claims = copy.deepcopy(ex("TokenClaims.valid.json"))
+    assert rules.token_problems(claims) == []
+    claims["exp"] = claims["iat"] + 301
+    assert rules.token_problems(claims) == ["exp is 301 seconds after iat; the most allowed is 300"]
+    claims["exp"] = claims["iat"]
+    assert rules.token_problems(claims) == ["exp must be after iat"]
+    claims["exp"] = claims["iat"] - 5
+    assert rules.token_problems(claims) == ["exp must be after iat"]
+
+
+def test_a_capability_listed_twice_is_a_problem():
+    claims = copy.deepcopy(ex("TokenClaims.valid.json"))
+    claims["capabilities"] = ["forecast:read", "forecast:read"]
+    assert rules.token_problems(claims) == ["capabilities lists a capability twice"]

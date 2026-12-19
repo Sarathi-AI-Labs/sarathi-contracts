@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommandResult",
+  "description": "What the adapter returns for a command and stores in the Sarathi Command Log (section 5.4): the document, the status, the actor, the mode and any error.",
+  "type": "object",
+  "required": ["command_id", "status", "actor", "mode", "completed_at"],
+  "properties": {
+    "command_id": {"$ref": "common.json#/$defs/Uuid"},
+    "status": {"enum": ["created", "duplicate", "rejected", "failed"]},
+    "document": {
+      "type": "object",
+      "required": ["document_type", "document_name", "state"],
+      "properties": {
+        "document_type": {"type": "string", "minLength": 1, "maxLength": 140},
+        "document_name": {"type": "string", "minLength": 1, "maxLength": 140},
+        "state": {"enum": ["draft"], "description": "Money, stock and tax documents stay drafts."}
+      }
+    },
+    "actor": {"type": "string", "minLength": 1, "maxLength": 140, "description": "The user the command ran as, or sarathi-core@<site>."},
+    "mode": {"$ref": "common.json#/$defs/CommandMode"},
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "message": {"type": "string", "maxLength": 1000}
+      }
+    },
+    "completed_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "created"}}, "required": ["status"]}, "then": {"required": ["document"]}},
+    {"if": {"properties": {"status": {"enum": ["rejected", "failed"]}}, "required": ["status"]}, "then": {"required": ["error"]}}
+  ]
+}

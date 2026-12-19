@@ -1,0 +1,13 @@
+{
+  "iss": "sarathi-erp-adapter",
+  "aud": "sarathi-core",
+  "iat": 1797672000,
+  "exp": 1797672240,
+  "jti": "00000005-1111-4111-8111-000000000005",
+  "kid": "adapter-2026-01",
+  "tenant": "clienta.erp.sarathiailabs.com",
+  "user": "asha@clienta.example",
+  "capabilities": [
+    "Forecast Read"
+  ]
+}
