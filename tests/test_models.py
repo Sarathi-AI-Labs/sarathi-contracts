@@ -23,7 +23,7 @@ def test_models_round_trip_every_valid_example(path):
 
 
 # Rules a model cannot say (an `if/then`, uniqueItems): rules.py covers them, test_rules.py.
-RULES_ONLY = {("CommandEnvelope", "user-without-reference"), ("CommandResult", "created-without-document"),
+RULES_ONLY = {("CommandEnvelope", "user-without-reference"), ("CommandEnvelope", "payload-does-not-match-type"), ("CommandResult", "created-without-document"),
               ("CommandResult", "failed-without-error"), ("TokenClaims", "duplicate-capability")}
 
 

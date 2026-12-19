@@ -9,6 +9,12 @@ def command_problems(cmd: dict) -> list[str]:
     problems = []
     if cmd.get("mode") == "user_initiated" and not cmd.get("user_request_ref"):
         problems.append("a user_initiated command needs user_request_ref")
+    payload = cmd.get("payload") if isinstance(cmd.get("payload"), dict) else {}
+    # the payload must be the proposal its command type names: a work order has planned_start, a purchase order required_by
+    if cmd.get("command_type") == "workorder.propose" and "planned_start" not in payload:
+        problems.append("a workorder.propose payload needs planned_start (it is a WorkOrderProposal)")
+    if cmd.get("command_type") == "purchase_order.propose" and "required_by" not in payload:
+        problems.append("a purchase_order.propose payload needs required_by (it is a PurchaseOrderProposal)")
     return problems
 
 

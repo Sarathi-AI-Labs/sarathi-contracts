@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 V1 = ROOT / "src" / "sarathi_contracts" / "v1"
 SCHEMAS = V1 / "schemas"
 EXAMPLES = V1 / "examples"
-CONTRACTS = ["InvoiceSummary", "StockForecast", "WorkOrderProposal", "EventEnvelope", "CommandEnvelope",
+CONTRACTS = ["InvoiceSummary", "StockForecast", "WorkOrderProposal", "PurchaseOrderProposal", "EventEnvelope", "CommandEnvelope",
              "CommandResult", "TokenClaims"]
 
 
