@@ -3,16 +3,140 @@
   "title": "EventEnvelope",
   "description": "What the adapter's outbox sends to Core (section 6.1). event_id is the idempotency key; Core applies an event only if aggregate_version is newer than what it holds, so delivery order does not matter.",
   "type": "object",
-  "required": ["event_id", "event_type", "event_version", "tenant", "aggregate_type", "aggregate_name", "aggregate_version", "occurred_at", "payload"],
+  "required": [
+    "event_id",
+    "event_type",
+    "event_version",
+    "tenant",
+    "aggregate_type",
+    "aggregate_name",
+    "aggregate_version",
+    "occurred_at",
+    "payload"
+  ],
   "properties": {
-    "event_id": {"$ref": "common.json#/$defs/Uuid"},
-    "event_type": {"enum": ["invoice.submitted", "invoice.cancelled"]},
-    "event_version": {"type": "integer", "minimum": 1},
-    "tenant": {"$ref": "common.json#/$defs/Tenant"},
-    "aggregate_type": {"enum": ["invoice"]},
-    "aggregate_name": {"type": "string", "minLength": 1, "maxLength": 140},
-    "aggregate_version": {"type": "integer", "minimum": 1},
-    "occurred_at": {"type": "string", "format": "date-time"},
-    "payload": {"$ref": "InvoiceSummary.json"}
-  }
+    "event_id": {
+      "$ref": "common.json#/$defs/Uuid"
+    },
+    "event_type": {
+      "enum": [
+        "invoice.submitted",
+        "invoice.cancelled",
+        "stock_entry.submitted",
+        "work_order.updated"
+      ]
+    },
+    "event_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tenant": {
+      "$ref": "common.json#/$defs/Tenant"
+    },
+    "aggregate_type": {
+      "enum": [
+        "invoice",
+        "stock_entry",
+        "work_order"
+      ]
+    },
+    "aggregate_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "aggregate_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "oneOf": [
+        {
+          "$ref": "InvoiceSummary.json"
+        },
+        {
+          "$ref": "StockEntrySummary.json"
+        },
+        {
+          "$ref": "WorkOrderSummary.json"
+        }
+      ],
+      "description": "Which one is decided by event_type (see allOf)."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "invoice.submitted",
+              "invoice.cancelled"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "aggregate_type": {
+            "const": "invoice"
+          },
+          "payload": {
+            "$ref": "InvoiceSummary.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "stock_entry.submitted"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "aggregate_type": {
+            "const": "stock_entry"
+          },
+          "payload": {
+            "$ref": "StockEntrySummary.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "work_order.updated"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "aggregate_type": {
+            "const": "work_order"
+          },
+          "payload": {
+            "$ref": "WorkOrderSummary.json"
+          }
+        }
+      }
+    }
+  ]
 }

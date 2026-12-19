@@ -56,3 +56,13 @@ def test_a_command_payload_is_the_proposal_its_type_names():
     work = copy.deepcopy(ex("CommandEnvelope.valid.json"))
     work["payload"] = ex("PurchaseOrderProposal.valid.json")
     assert rules.command_problems(work) == ["a workorder.propose payload needs planned_start (it is a WorkOrderProposal)"]
+
+
+def test_each_event_type_carries_its_own_payload():
+    for name in ("EventEnvelope.valid.json", "EventEnvelope.valid.stock-entry.json", "EventEnvelope.valid.work-order.json"):
+        assert rules.event_problems(ex(name)) == [], name
+    bad = ex("EventEnvelope.invalid.payload-for-another-type.json")
+    assert rules.event_problems(bad) == ["a work_order.updated payload needs work_order_number (it is not the payload of that event type)"]
+    bad = copy.deepcopy(ex("EventEnvelope.valid.stock-entry.json"))
+    bad["aggregate_type"] = "invoice"
+    assert rules.event_problems(bad) == ["a stock_entry.submitted event has aggregate_type stock_entry"]

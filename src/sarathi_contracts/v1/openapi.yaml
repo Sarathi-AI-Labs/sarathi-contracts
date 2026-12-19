@@ -77,6 +77,10 @@ components:
   schemas:
     InvoiceSummary:
       $ref: schemas/InvoiceSummary.json
+    StockEntrySummary:
+      $ref: schemas/StockEntrySummary.json
+    WorkOrderSummary:
+      $ref: schemas/WorkOrderSummary.json
     StockForecast:
       $ref: schemas/StockForecast.json
     WorkOrderProposal:

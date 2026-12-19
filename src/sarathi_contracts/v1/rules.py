@@ -18,6 +18,25 @@ def command_problems(cmd: dict) -> list[str]:
     return problems
 
 
+# event_type -> (aggregate_type, the key that identifies its payload: InvoiceSummary, StockEntrySummary, WorkOrderSummary)
+EVENT_KINDS = {"invoice.submitted": ("invoice", "invoice_number"), "invoice.cancelled": ("invoice", "invoice_number"),
+               "stock_entry.submitted": ("stock_entry", "entry_number"), "work_order.updated": ("work_order", "work_order_number")}
+
+
+def event_problems(event: dict) -> list[str]:
+    """The payload and aggregate_type must be the ones the event_type names (an unknown event_type is the schema's to refuse)."""
+    kind = EVENT_KINDS.get(event.get("event_type"))
+    if kind is None:
+        return []
+    problems = []
+    if event.get("aggregate_type") != kind[0]:
+        problems.append(f"a {event['event_type']} event has aggregate_type {kind[0]}")
+    payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+    if kind[1] not in payload:
+        problems.append(f"a {event['event_type']} payload needs {kind[1]} (it is not the payload of that event type)")
+    return problems
+
+
 def result_problems(res: dict) -> list[str]:
     status = res.get("status")
     problems = []
