@@ -11,15 +11,21 @@ from pydantic import AwareDatetime, BaseModel, Field
 
 from . import common
 from .InvoiceSummary import InvoiceSummary
+from .StockEntrySummary import StockEntrySummary
+from .WorkOrderSummary import WorkOrderSummary
 
 
 class EventType(Enum):
     invoice_submitted = 'invoice.submitted'
     invoice_cancelled = 'invoice.cancelled'
+    stock_entry_submitted = 'stock_entry.submitted'
+    work_order_updated = 'work_order.updated'
 
 
 class AggregateType(Enum):
     invoice = 'invoice'
+    stock_entry = 'stock_entry'
+    work_order = 'work_order'
 
 
 class EventEnvelope(BaseModel):
@@ -31,4 +37,7 @@ class EventEnvelope(BaseModel):
     aggregate_name: Annotated[str, Field(max_length=140, min_length=1)]
     aggregate_version: Annotated[int, Field(ge=1)]
     occurred_at: AwareDatetime
-    payload: InvoiceSummary
+    payload: Annotated[
+        InvoiceSummary | StockEntrySummary | WorkOrderSummary,
+        Field(description='Which one is decided by event_type (see allOf).'),
+    ]

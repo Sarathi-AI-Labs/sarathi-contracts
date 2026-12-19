@@ -23,7 +23,7 @@ def test_models_round_trip_every_valid_example(path):
 
 
 # Rules a model cannot say (an `if/then`, uniqueItems): rules.py covers them, test_rules.py.
-RULES_ONLY = {("CommandEnvelope", "user-without-reference"), ("CommandEnvelope", "payload-does-not-match-type"), ("CommandResult", "created-without-document"),
+RULES_ONLY = {("EventEnvelope", "payload-for-another-type"), ("CommandEnvelope", "user-without-reference"), ("CommandEnvelope", "payload-does-not-match-type"), ("CommandResult", "created-without-document"),
               ("CommandResult", "failed-without-error"), ("TokenClaims", "duplicate-capability")}
 
 
@@ -43,7 +43,7 @@ def test_the_rest_are_caught_by_the_rules_module(path):
     from sarathi_contracts.v1 import rules
     name, data = path.name.split(".")[0], example(path)
     problems = {"CommandEnvelope": rules.command_problems, "CommandResult": rules.result_problems,
-                "TokenClaims": rules.token_problems}[name](data)
+                "TokenClaims": rules.token_problems, "EventEnvelope": rules.event_problems}[name](data)
     assert problems, path.name
 
 

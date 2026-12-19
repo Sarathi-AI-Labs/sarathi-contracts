@@ -16,7 +16,7 @@ def test_each_schema_is_a_valid_draft_2020_12_schema(name):
 
 
 def test_the_listed_contracts_are_exactly_the_story_set():
-    assert CONTRACTS == ["InvoiceSummary", "StockForecast", "WorkOrderProposal", "PurchaseOrderProposal", "EventEnvelope", "CommandEnvelope",
+    assert CONTRACTS == ["InvoiceSummary", "StockEntrySummary", "WorkOrderSummary", "StockForecast", "WorkOrderProposal", "PurchaseOrderProposal", "EventEnvelope", "CommandEnvelope",
                          "CommandResult", "TokenClaims"]
     assert sorted(p.stem for p in SCHEMAS.glob("*.json")) == sorted(ALL)
 
@@ -136,3 +136,13 @@ def test_openapi_bodies_use_the_envelopes():
     ev = doc["paths"]["/v1/events"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$ref"]
     cmd = doc["paths"]["/v1/commands"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$ref"]
     assert ev.endswith("EventEnvelope.json") and cmd.endswith("CommandEnvelope.json")
+
+
+def test_the_schema_itself_refuses_a_payload_of_another_event_type(validator):
+    assert validator("EventEnvelope", ex_("EventEnvelope.invalid.payload-for-another-type.json"))
+    assert validator("EventEnvelope", ex_("EventEnvelope.valid.stock-entry.json")) == []
+    assert validator("EventEnvelope", ex_("EventEnvelope.valid.work-order.json")) == []
+
+
+def ex_(name):
+    return example(EXAMPLES / name)
