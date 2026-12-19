@@ -10,11 +10,13 @@ from typing import Annotated
 from pydantic import AwareDatetime, BaseModel, Field
 
 from . import common
+from .PurchaseOrderProposal import PurchaseOrderProposal
 from .WorkOrderProposal import WorkOrderProposal
 
 
 class CommandType(Enum):
     workorder_propose = 'workorder.propose'
+    purchase_order_propose = 'purchase_order.propose'
 
 
 class CommandEnvelope(BaseModel):
@@ -32,4 +34,7 @@ class CommandEnvelope(BaseModel):
         ),
     ] = None
     issued_at: AwareDatetime
-    payload: WorkOrderProposal
+    payload: Annotated[
+        WorkOrderProposal | PurchaseOrderProposal,
+        Field(description='Which one is decided by command_type (see allOf).'),
+    ]

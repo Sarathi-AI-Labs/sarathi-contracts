@@ -47,3 +47,12 @@ def test_a_capability_listed_twice_is_a_problem():
     claims = copy.deepcopy(ex("TokenClaims.valid.json"))
     claims["capabilities"] = ["forecast:read", "forecast:read"]
     assert rules.token_problems(claims) == ["capabilities lists a capability twice"]
+
+
+def test_a_command_payload_is_the_proposal_its_type_names():
+    assert rules.command_problems(ex("CommandEnvelope.valid.purchase-order.json")) == []
+    wrong = ex("CommandEnvelope.invalid.payload-does-not-match-type.json")
+    assert rules.command_problems(wrong) == ["a purchase_order.propose payload needs required_by (it is a PurchaseOrderProposal)"]
+    work = copy.deepcopy(ex("CommandEnvelope.valid.json"))
+    work["payload"] = ex("PurchaseOrderProposal.valid.json")
+    assert rules.command_problems(work) == ["a workorder.propose payload needs planned_start (it is a WorkOrderProposal)"]

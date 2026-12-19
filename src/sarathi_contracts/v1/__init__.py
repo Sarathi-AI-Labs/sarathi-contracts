@@ -5,7 +5,7 @@ from pathlib import Path
 
 MAJOR = 1
 HERE = Path(__file__).resolve().parent
-CONTRACTS = ("InvoiceSummary", "StockForecast", "WorkOrderProposal", "EventEnvelope", "CommandEnvelope",
+CONTRACTS = ("InvoiceSummary", "StockForecast", "WorkOrderProposal", "PurchaseOrderProposal", "EventEnvelope", "CommandEnvelope",
              "CommandResult", "TokenClaims")
 
 

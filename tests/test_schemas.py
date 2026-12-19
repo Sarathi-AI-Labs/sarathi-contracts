@@ -16,7 +16,7 @@ def test_each_schema_is_a_valid_draft_2020_12_schema(name):
 
 
 def test_the_listed_contracts_are_exactly_the_story_set():
-    assert CONTRACTS == ["InvoiceSummary", "StockForecast", "WorkOrderProposal", "EventEnvelope", "CommandEnvelope",
+    assert CONTRACTS == ["InvoiceSummary", "StockForecast", "WorkOrderProposal", "PurchaseOrderProposal", "EventEnvelope", "CommandEnvelope",
                          "CommandResult", "TokenClaims"]
     assert sorted(p.stem for p in SCHEMAS.glob("*.json")) == sorted(ALL)
 
@@ -68,6 +68,25 @@ def test_a_proposal_is_always_a_draft_for_approval(validator):
     assert validator("WorkOrderProposal", p) == []
     p["requires_approval"] = False
     assert validator("WorkOrderProposal", p)
+
+
+def test_a_purchase_order_proposal_is_always_a_draft_for_approval(validator):
+    p = example(EXAMPLES / "PurchaseOrderProposal.valid.json")
+    assert validator("PurchaseOrderProposal", p) == []
+    for bad in ("0", "-3", "abc"):
+        assert validator("PurchaseOrderProposal", {**p, "quantity": bad}), bad
+    assert validator("PurchaseOrderProposal", {**p, "requires_approval": False})
+    assert validator("PurchaseOrderProposal", {k: v for k, v in p.items() if k == "item_code"})  # the required fields are required
+
+
+def test_a_command_payload_must_match_its_command_type(validator):
+    po = example(EXAMPLES / "CommandEnvelope.valid.purchase-order.json")
+    assert validator("CommandEnvelope", po) == []
+    assert po["command_type"] == "purchase_order.propose"
+    assert validator("CommandEnvelope", {**po, "command_type": "workorder.propose"})  # a purchase order is not a work order
+    wo = example(EXAMPLES / "CommandEnvelope.valid.json")
+    assert validator("CommandEnvelope", {**wo, "command_type": "purchase_order.propose"})
+    assert validator("CommandEnvelope", example(EXAMPLES / "CommandEnvelope.invalid.payload-does-not-match-type.json"))
 
 
 def test_no_contract_carries_tax_or_identity_numbers():

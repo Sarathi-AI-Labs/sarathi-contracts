@@ -81,6 +81,8 @@ components:
       $ref: schemas/StockForecast.json
     WorkOrderProposal:
       $ref: schemas/WorkOrderProposal.json
+    PurchaseOrderProposal:
+      $ref: schemas/PurchaseOrderProposal.json
     EventEnvelope:
       $ref: schemas/EventEnvelope.json
     CommandEnvelope:
