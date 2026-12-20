@@ -14,7 +14,7 @@ Checks, for the repo at --root:
      for example a GPL header inside the proprietary Core, fails.
 
 Usage: check_headers.py --expect <SPDX-id> [--root DIR]
-  Expected ids: MIT, GPL-3.0-only, LicenseRef-Sarathi-Proprietary
+  Expected ids: MIT, GPL-3.0-only, AGPL-3.0-only, LicenseRef-Sarathi-Proprietary
 Exit codes: 0 ok, 1 problems found, 2 usage error.
 """
 from __future__ import annotations
@@ -39,8 +39,13 @@ SPDX = re.compile(r"SPDX-License-Identifier:\s*(\S+)")
 LICENSE_MARKERS = {
     "MIT": ["mit license", "permission is hereby granted"],
     "GPL-3.0-only": ["gnu general public license", "version 3"],
+    "AGPL-3.0-only": ["gnu affero general public license", "version 3"],
     "LicenseRef-Sarathi-Proprietary": ["all rights reserved", "proprietary"],
 }
+
+
+# The AGPL text quotes the GPL, so a GPL repo must also show it is not the Affero text (story P5-13).
+LICENSE_FORBIDDEN = {"GPL-3.0-only": ["affero"]}
 
 
 def is_source(path: Path) -> bool:
@@ -65,6 +70,9 @@ def check(root: Path, expect: str) -> list[str]:
         missing = [m for m in LICENSE_MARKERS[expect] if m not in text]
         if missing:
             problems.append(f"LICENSE: text does not look like {expect} (missing {missing})")
+        wrong = [m for m in LICENSE_FORBIDDEN.get(expect, []) if m in text]
+        if wrong:
+            problems.append(f"LICENSE: text is not {expect} (it mentions {wrong})")
 
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
