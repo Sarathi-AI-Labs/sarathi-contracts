@@ -79,9 +79,20 @@ def breaking_changes(old, new, path: str = "") -> list[str]:
         if key in old and key in new:
             out.extend(breaking_changes(old[key], new[key], f"{path + '.' if path else ''}{key}"))
     for key in ("allOf", "anyOf", "oneOf"):
-        if key in old and key in new and len(old[key]) == len(new[key]):
-            for i, (o, n) in enumerate(zip(old[key], new[key])):
-                out.extend(breaking_changes(o, n, f"{path + '.' if path else ''}{key}[{i}]"))
+        prefix = f"{path + '.' if path else ''}{key}"
+        if key in old and key in new:
+            if key == "allOf":  # every branch must still hold, so an added branch rejects what was accepted before
+                if len(new[key]) > len(old[key]):
+                    out.append(f"{here}: allOf grew from {len(old[key])} to {len(new[key])} branches, which rejects values accepted before")
+                for i, (o, n) in enumerate(zip(old[key], new[key])):
+                    out.extend(breaking_changes(o, n, f"{prefix}[{i}]"))
+            elif len(old[key]) == len(new[key]):
+                for i, (o, n) in enumerate(zip(old[key], new[key])):
+                    out.extend(breaking_changes(o, n, f"{prefix}[{i}]"))
+            else:  # anyOf/oneOf of a different length: every old branch must still be accepted by some new branch
+                for i, o in enumerate(old[key]):
+                    if not any(not breaking_changes(o, n, f"{prefix}[{i}]") for n in new[key]):
+                        out.append(f"{prefix}[{i}]: this branch is removed or narrowed")
         elif key in old and key not in new:
             out.append(f"{here}: {key} removed")
     return out

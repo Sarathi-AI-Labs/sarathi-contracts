@@ -31,3 +31,14 @@ def test_the_helpers_find_the_files():
 def test_package_data_lists_the_json_and_yaml_files():
     cfg = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["setuptools"]["package-data"]["sarathi_contracts"]
     assert any("schemas/*.json" in p for p in cfg) and any("openapi.yaml" in p for p in cfg)
+
+
+def test_the_secret_scan_with_no_arguments_scans_this_repository_not_its_dot_github_folder():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    proc = subprocess.run([sys.executable, str(root / ".github/scripts/secret_scan.py")], capture_output=True, text=True, cwd=root / "tests")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert str(root / ".github") not in (proc.stdout + proc.stderr).replace(str(root / ".github" / "scripts"), "")

@@ -110,7 +110,10 @@ def test_openapi_is_3_1_names_the_two_interfaces_and_every_ref_resolves():
     doc = yaml.safe_load((V1 / "openapi.yaml").read_text())
     assert doc["openapi"].startswith("3.1")
     assert doc["info"]["version"] == "1.0.0" and doc["info"]["license"]["identifier"] == "MIT"
-    assert set(doc["paths"]) == {"/v1/events", "/v1/commands"}
+    run = "/api/method/sarathi_erp_adapter.command_api.run"
+    reads = {f"/api/method/sarathi_erp_adapter.{m}" for m in ("core_auth.fetch_records", "snapshot.snapshot_page", "snapshot.events_page", "snapshot.totals_now")}
+    assert set(doc["paths"]) == {"/v1/events", run} | reads
+    assert all(doc["paths"][p]["post"]["security"] == [{"coreToken": []}] for p in {run} | reads)  # ERRATA 8
     refs = []
 
     def walk(node):
@@ -127,14 +130,14 @@ def test_openapi_is_3_1_names_the_two_interfaces_and_every_ref_resolves():
         assert (V1 / r).is_file(), r
     assert set(doc["components"]["schemas"]) == set(CONTRACTS)
     for path in doc["paths"].values():
-        assert path["post"]["security"] == [{"bearerToken": []}]
+        assert path["post"]["security"] in ([{"bearerToken": []}], [{"coreToken": []}])  # Adapter to Core; Core to adapter (ERRATA 8)
         assert "401" in path["post"]["responses"]
 
 
 def test_openapi_bodies_use_the_envelopes():
     doc = yaml.safe_load((V1 / "openapi.yaml").read_text())
     ev = doc["paths"]["/v1/events"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$ref"]
-    cmd = doc["paths"]["/v1/commands"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$ref"]
+    cmd = doc["paths"]["/api/method/sarathi_erp_adapter.command_api.run"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$ref"]
     assert ev.endswith("EventEnvelope.json") and cmd.endswith("CommandEnvelope.json")
 
 

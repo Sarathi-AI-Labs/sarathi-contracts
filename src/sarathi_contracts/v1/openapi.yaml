@@ -5,9 +5,11 @@ info:
   version: 1.0.0
   summary: The two HTTPS interfaces between the Sarathi ERP adapter and Sarathi Core
   description: |
-    Version 1 of the contracts (architecture sections 5.3, 5.4, 6.1 and 6.3). Every request carries a signed token
-    (`Authorization: Bearer ...`) whose claims are `TokenClaims`; the tenant is taken from the verified token, never
-    from the body or the URL. Core serves `/v1/events`; the adapter serves `/v1/commands`.
+    Version 1 of the contracts (architecture sections 5.3, 5.4, 6.1 and 6.3, and ERRATA 8). Every request carries a
+    signed token whose claims are `TokenClaims`; the tenant is taken from the verified token, never from the body or
+    the URL. Adapter to Core sends it as `Authorization: Bearer ...` (Core serves `/v1/events`). Core to adapter sends
+    it in the header `X-Sarathi-Core-Token`, because Frappe v16 answers 401 to any `Authorization: Bearer` it cannot
+    match to its own token; the adapter serves its methods under `/api/method/sarathi_erp_adapter.<module>.<method>`.
     A breaking change is a new major version (`/v2/...`), never an edit of this one.
   license:
     name: MIT
@@ -42,7 +44,7 @@ paths:
           description: The token is missing, expired, replayed or not signed by the tenant's key.
         "409":
           description: The event version is not supported by this Core (current and previous major only).
-  /v1/commands:
+  /api/method/sarathi_erp_adapter.command_api.run:
     post:
       operationId: runCommand
       summary: The adapter runs one command from Core through Frappe's normal document API
@@ -50,7 +52,7 @@ paths:
       servers:
         - url: https://erp.internal
       security:
-        - bearerToken: []
+        - coreToken: []
       requestBody:
         required: true
         content:
@@ -68,12 +70,125 @@ paths:
           description: The body does not match the contract, or the command type or version is unknown.
         "401":
           description: The token is missing, expired, replayed or not signed by Core's key for this tenant.
+  /api/method/sarathi_erp_adapter.core_auth.fetch_records:
+    post:
+      operationId: fetchRecords
+      summary: Core reads records a verified user may see; the answer is filtered for AI use
+      description: "Arguments (JSON body): doctype (string), fields, filters, limit. The answer is a JSON object under `message`, as every Frappe method."
+      tags: [adapter]
+      servers:
+        - url: https://erp.internal
+      security:
+        - coreToken: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: The answer, under `message`.
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: The token is missing, expired, replayed or not signed by Core's key for this tenant.
+        "403":
+          description: The token's capability or its user may not do this.
+  /api/method/sarathi_erp_adapter.snapshot.snapshot_page:
+    post:
+      operationId: snapshotPage
+      summary: One page of the tenant's current records of one aggregate type, for Core's bootstrap
+      description: "Arguments (JSON body): aggregate_type (default invoice), after, limit. The answer is a JSON object under `message`, as every Frappe method."
+      tags: [adapter]
+      servers:
+        - url: https://erp.internal
+      security:
+        - coreToken: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: The answer, under `message`.
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: The token is missing, expired, replayed or not signed by Core's key for this tenant.
+        "403":
+          description: The token's capability or its user may not do this.
+  /api/method/sarathi_erp_adapter.snapshot.events_page:
+    post:
+      operationId: eventsPage
+      summary: One page of outbox events since a time, for Core's catch-up
+      description: "Arguments (JSON body): since, after, limit. The answer is a JSON object under `message`, as every Frappe method."
+      tags: [adapter]
+      servers:
+        - url: https://erp.internal
+      security:
+        - coreToken: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: The answer, under `message`.
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: The token is missing, expired, replayed or not signed by Core's key for this tenant.
+        "403":
+          description: The token's capability or its user may not do this.
+  /api/method/sarathi_erp_adapter.snapshot.totals_now:
+    post:
+      operationId: totalsNow
+      summary: The tenant's current totals per aggregate type, for reconciliation
+      description: "Arguments (JSON body): none. The answer is a JSON object under `message`, as every Frappe method."
+      tags: [adapter]
+      servers:
+        - url: https://erp.internal
+      security:
+        - coreToken: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: The answer, under `message`.
+          content:
+            application/json:
+              schema:
+                type: object
+        "401":
+          description: The token is missing, expired, replayed or not signed by Core's key for this tenant.
+        "403":
+          description: The token's capability or its user may not do this.
 components:
   securitySchemes:
     bearerToken:
       type: http
       scheme: bearer
-      description: A short-lived signed token (5 minutes or less) whose claims are TokenClaims.
+      description: A short-lived signed token (5 minutes or less) whose claims are TokenClaims. Adapter to Core.
+    coreToken:
+      type: apiKey
+      in: header
+      name: X-Sarathi-Core-Token
+      description: The same kind of token, Core to adapter (ERRATA 8).
   schemas:
     InvoiceSummary:
       $ref: schemas/InvoiceSummary.json
