@@ -66,3 +66,9 @@ def test_each_event_type_carries_its_own_payload():
     bad = copy.deepcopy(ex("EventEnvelope.valid.stock-entry.json"))
     bad["aggregate_type"] = "invoice"
     assert rules.event_problems(bad) == ["a stock_entry.submitted event has aggregate_type stock_entry"]
+
+
+def test_a_token_without_iat_or_exp_is_a_problem_not_a_crash():
+    assert rules.token_problems({}) == ["iat and exp must both be present, as numbers"]
+    assert rules.token_problems({"iat": 5}) == ["iat and exp must both be present, as numbers"]
+    assert rules.token_problems({"iat": "5", "exp": 9}) == ["iat and exp must both be present, as numbers"]

@@ -49,6 +49,8 @@ def result_problems(res: dict) -> list[str]:
 
 def token_problems(claims: dict) -> list[str]:
     problems = []
+    if not all(isinstance(claims.get(k), (int, float)) and not isinstance(claims.get(k), bool) for k in ("iat", "exp")):
+        return ["iat and exp must both be present, as numbers"]
     span = claims["exp"] - claims["iat"]
     if span <= 0:
         problems.append("exp must be after iat")

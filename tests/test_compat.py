@@ -75,3 +75,15 @@ def test_the_current_schemas_are_compatible_with_themselves_and_the_check_runs_f
         (broken / p.name).write_text(json.dumps(data))
     assert cc.main([str(SCHEMAS), str(broken)]) == 1
     assert cc.main([str(SCHEMAS)]) == 2
+
+
+def test_combinators_of_a_different_length_are_judged_branch_by_branch():
+    old = {"anyOf": [{"type": "string"}, {"type": "integer"}]}
+    assert cc.breaking_changes(old, {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}) == []  # a wider choice
+    removed = cc.breaking_changes(old, {"anyOf": [{"type": "string"}]})
+    assert any("anyOf[1]" in m and "removed or narrowed" in m for m in removed)
+    narrowed = cc.breaking_changes({"oneOf": [{"type": "string"}, {"type": "string", "maxLength": 9}]},
+                                   {"oneOf": [{"type": "string", "maxLength": 3}]})
+    assert narrowed and all("oneOf[" in m for m in narrowed)
+    grown = cc.breaking_changes({"allOf": [{"type": "object"}]}, {"allOf": [{"type": "object"}, {"required": ["x"]}]})
+    assert any("allOf grew" in m for m in grown)

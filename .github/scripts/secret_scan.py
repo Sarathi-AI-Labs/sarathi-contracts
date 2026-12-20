@@ -79,7 +79,7 @@ def default_repos(root: Path) -> list[Path]:
 
 
 def main(argv: list[str]) -> int:
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]  # .github/scripts/secret_scan.py -> the repository
     repos = [Path(a) for a in argv] or [r for r in [root] if (r / ".git").exists()]
     bad = 0
     for repo in repos:
