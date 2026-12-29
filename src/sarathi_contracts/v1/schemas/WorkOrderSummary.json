@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkOrderSummary",
+  "description": "A work order in Sarathi vocabulary: what is being made, how much, how far it is. Payload of work_order.updated events.",
+  "type": "object",
+  "required": [
+    "work_order_number",
+    "item_code",
+    "quantity",
+    "produced_quantity",
+    "status"
+  ],
+  "properties": {
+    "work_order_number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "item_code": {
+      "$ref": "common.json#/$defs/ItemCode"
+    },
+    "quantity": {
+      "$ref": "common.json#/$defs/Decimal"
+    },
+    "produced_quantity": {
+      "$ref": "common.json#/$defs/Decimal"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "not_started",
+        "in_process",
+        "completed",
+        "stopped",
+        "closed",
+        "cancelled"
+      ]
+    },
+    "planned_start_date": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}

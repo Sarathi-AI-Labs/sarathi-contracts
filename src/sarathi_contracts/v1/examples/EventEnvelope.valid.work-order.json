@@ -1,0 +1,18 @@
+{
+  "event_id": "00000004-1111-4111-8111-000000000004",
+  "event_type": "work_order.updated",
+  "event_version": 1,
+  "tenant": "clienta.erp.sarathiailabs.com",
+  "aggregate_type": "work_order",
+  "aggregate_name": "MFG-WO-2026-00005",
+  "aggregate_version": 2,
+  "occurred_at": "2026-12-18T10:15:00Z",
+  "payload": {
+    "work_order_number": "MFG-WO-2026-00005",
+    "item_code": "ITM-200",
+    "quantity": "100",
+    "produced_quantity": "40",
+    "status": "in_process",
+    "planned_start_date": "2026-12-20"
+  }
+}

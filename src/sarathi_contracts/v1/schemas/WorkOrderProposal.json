@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorkOrderProposal",
+  "description": "A Work Order Core proposes. The adapter creates it as a draft for a person to approve; Core never submits stock documents itself (section 5.4), so requires_approval is always true.",
+  "type": "object",
+  "required": ["proposal_id", "item_code", "quantity", "planned_start", "requires_approval", "rationale"],
+  "properties": {
+    "proposal_id": {"$ref": "common.json#/$defs/Uuid"},
+    "item_code": {"$ref": "common.json#/$defs/ItemCode"},
+    "quantity": {"$ref": "common.json#/$defs/PositiveDecimal"},
+    "bom": {"type": "string", "maxLength": 140},
+    "warehouse": {"type": "string", "maxLength": 140},
+    "planned_start": {"type": "string", "format": "date"},
+    "planned_end": {"type": "string", "format": "date"},
+    "forecast_id": {"$ref": "common.json#/$defs/Uuid"},
+    "requires_approval": {"const": true},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000, "description": "Why Core proposes this, in words a person can judge."}
+  }
+}

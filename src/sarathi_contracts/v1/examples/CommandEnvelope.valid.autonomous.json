@@ -1,0 +1,20 @@
+{
+  "command_id": "00000006-1111-4111-8111-000000000006",
+  "command_type": "workorder.propose",
+  "command_version": 1,
+  "tenant": "clienta.erp.sarathiailabs.com",
+  "mode": "autonomous",
+  "issued_at": "2026-12-19T09:00:00Z",
+  "payload": {
+    "proposal_id": "00000002-1111-4111-8111-000000000002",
+    "item_code": "ITM-100",
+    "quantity": "500",
+    "bom": "BOM-ITM-100-001",
+    "warehouse": "Main - ACME",
+    "planned_start": "2026-12-22",
+    "planned_end": "2026-12-24",
+    "forecast_id": "00000001-1111-4111-8111-000000000001",
+    "requires_approval": true,
+    "rationale": "Forecast demand for the next 2 weeks is 255; stock covers 40."
+  }
+}

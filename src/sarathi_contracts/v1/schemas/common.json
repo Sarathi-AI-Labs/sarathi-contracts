@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Common definitions",
+  "description": "Building blocks shared by the Sarathi contracts, version 1. Readers ignore properties they do not know, so a minor version may add optional properties.",
+  "$defs": {
+    "Decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]{1,18}(\\.[0-9]{1,6})?$",
+      "description": "A decimal number as a string, never a float, so money and quantities never lose precision: \"1250.50\"."
+    },
+    "PositiveDecimal": {
+      "type": "string",
+      "pattern": "^(?!-)(?!0+(\\.0+)?$)[0-9]{1,18}(\\.[0-9]{1,6})?$",
+      "description": "A decimal string greater than zero."
+    },
+    "Currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 currency code, for example INR."
+    },
+    "Uuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "Tenant": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$",
+      "description": "The customer's site name (their final web address, section 4.1), lower case."
+    },
+    "ItemCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140,
+      "description": "The item's code as the ERP knows it."
+    },
+    "Party": {
+      "type": "object",
+      "required": ["code", "name"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1, "maxLength": 140},
+        "name": {"type": "string", "minLength": 1, "maxLength": 140}
+      },
+      "description": "A customer or supplier. No tax or identity numbers: they never leave the ERP for Core (section 7.3)."
+    },
+    "Capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$",
+      "description": "What a token allows, as resource:action, for example forecast:read or workorder:propose."
+    },
+    "CommandMode": {
+      "enum": ["user_initiated", "autonomous"],
+      "description": "Section 5.4: run as the verified user, or as the per-tenant service user on the allowlist."
+    }
+  }
+}

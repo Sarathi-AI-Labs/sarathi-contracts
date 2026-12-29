@@ -1,0 +1,14 @@
+{
+  "entry_number": "MAT-STE-2026-00012",
+  "purpose": "Material Transfer",
+  "posting_date": "2026-12-18",
+  "lines": [
+    {
+      "item_code": "ITM-100",
+      "quantity": "25",
+      "unit": "Nos",
+      "from_warehouse": "Stores - AC",
+      "to_warehouse": "Work In Progress - AC"
+    }
+  ]
+}

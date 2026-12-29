@@ -1,0 +1,20 @@
+{
+  "command_id": "00000006-1111-4111-8111-000000000006",
+  "command_type": "purchase_order.propose",
+  "command_version": 1,
+  "tenant": "clienta.erp.sarathiailabs.com",
+  "mode": "user_initiated",
+  "user_request_ref": "eyJ0eXAiOiJKV1QifQ.example.signature",
+  "issued_at": "2026-12-19T09:00:00Z",
+  "payload": {
+    "proposal_id": "00000005-1111-4111-8111-000000000005",
+    "item_code": "ITM-200",
+    "quantity": "1200",
+    "supplier": "SUP-0001",
+    "warehouse": "Main - ACME",
+    "required_by": "2027-01-10",
+    "forecast_id": "00000001-1111-4111-8111-000000000001",
+    "requires_approval": true,
+    "rationale": "Forecast demand for the next 4 weeks is 1,350; stock covers 150."
+  }
+}

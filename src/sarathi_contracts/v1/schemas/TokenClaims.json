@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TokenClaims",
+  "description": "The claims in the signed token that travels between the adapter and Core (section 5.3). The tenant is taken from the verified token only, never from a request body or URL. exp minus iat is at most 300 seconds: JSON Schema cannot say that, so each verifier checks it. Each receiver stores jti until exp and rejects repeats.",
+  "type": "object",
+  "required": ["iss", "aud", "iat", "exp", "jti", "kid", "tenant", "user", "capabilities"],
+  "properties": {
+    "iss": {"type": "string", "minLength": 1, "maxLength": 200},
+    "aud": {"type": "string", "minLength": 1, "maxLength": 200},
+    "iat": {"type": "integer", "minimum": 0, "description": "Seconds since the Unix epoch."},
+    "exp": {"type": "integer", "minimum": 0, "description": "Seconds since the Unix epoch; at most 300 after iat."},
+    "jti": {"$ref": "common.json#/$defs/Uuid"},
+    "kid": {"type": "string", "minLength": 1, "maxLength": 100, "description": "Which key signed this, for rotation."},
+    "tenant": {"$ref": "common.json#/$defs/Tenant"},
+    "user": {"type": "string", "minLength": 1, "maxLength": 140},
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "common.json#/$defs/Capability"}
+    }
+  }
+}

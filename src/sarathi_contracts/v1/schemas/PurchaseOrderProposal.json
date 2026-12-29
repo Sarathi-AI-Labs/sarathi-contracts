@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PurchaseOrderProposal",
+  "description": "A purchase order Core proposes, for example from a demand forecast. The adapter creates it as a draft for a person to approve; Core never submits money or stock documents itself (section 5.4), so requires_approval is always true.",
+  "type": "object",
+  "required": [
+    "proposal_id",
+    "item_code",
+    "quantity",
+    "required_by",
+    "requires_approval",
+    "rationale"
+  ],
+  "properties": {
+    "proposal_id": {
+      "$ref": "common.json#/$defs/Uuid"
+    },
+    "item_code": {
+      "$ref": "common.json#/$defs/ItemCode"
+    },
+    "quantity": {
+      "$ref": "common.json#/$defs/PositiveDecimal"
+    },
+    "supplier": {
+      "type": "string",
+      "maxLength": 140,
+      "description": "The supplier to use. When absent the adapter takes the item's default supplier, and rejects the command if there is none."
+    },
+    "warehouse": {
+      "type": "string",
+      "maxLength": 140
+    },
+    "required_by": {
+      "type": "string",
+      "format": "date"
+    },
+    "forecast_id": {
+      "$ref": "common.json#/$defs/Uuid"
+    },
+    "requires_approval": {
+      "const": true
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Why Core proposes this, in words a person can judge."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "command_id": "00000007-1111-4111-8111-000000000007",
+  "status": "rejected",
+  "actor": "sarathi-core@clienta.erp.sarathiailabs.com",
+  "mode": "autonomous",
+  "error": {
+    "code": "not_on_allowlist",
+    "message": "workorder.propose is not on this tenant's allowlist"
+  },
+  "completed_at": "2026-12-19T09:05:00Z"
+}

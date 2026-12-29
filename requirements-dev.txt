@@ -1,0 +1,9 @@
+# Tools for working on the contracts: tests, and generating the models. Not needed to USE the package (that needs only pydantic).
+# Pinned exactly because the generator's output must be the same on every machine (scripts/generate_models.py --check).
+datamodel-code-generator==0.114.0
+black==26.12.0
+isort==8.0.1
+pydantic==2.14.4
+jsonschema==4.26.0
+PyYAML==6.0.5
+pytest==9.2.0

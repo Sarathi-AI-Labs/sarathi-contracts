@@ -1,0 +1,12 @@
+{
+  "command_id": "00000004-1111-4111-8111-000000000004",
+  "status": "created",
+  "document": {
+    "document_type": "Work Order",
+    "document_name": "WO-2026-00011",
+    "state": "draft"
+  },
+  "actor": "asha@clienta.example",
+  "mode": "user_initiated",
+  "completed_at": "2026-12-19T09:00:02Z"
+}
